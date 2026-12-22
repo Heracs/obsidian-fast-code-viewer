@@ -10,6 +10,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
+    "privacy": "node scripts/privacy.mjs --history",
     "dev": "node esbuild.config.mjs --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests benchmarks/*.ts",

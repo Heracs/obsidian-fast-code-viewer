@@ -60,3 +60,9 @@ node_modules/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local-only privacy checks, history backups and real XML samples.
+fcv-private-terms
+*.bundle
+*.tar.gz
+*.xml
