@@ -1,0 +1,62 @@
+# Dependencies and local build caches. Keep package manager lockfiles.
+node_modules/
+.npm/
+.pnpm-store/
+.cache/
+.eslintcache
+*.tsbuildinfo
+
+# Generated plugin bundle and release staging. Keep manifest.json,
+# versions.json and the authored styles.css under version control.
+/main.js
+/main.js.map
+/dist/
+/build/
+/release/
+/artifacts/
+/*.zip
+
+# Local Obsidian settings, test vaults and plugin state.
+.obsidian/
+.trash/
+/data.json
+/test-vault/
+/test-vaults/
+
+# Private inputs, machine-specific runs and generated large samples.
+# Keep small, synthetic fixtures in tests/fixtures/ and generators in source.
+/.private/
+/.local/
+/.runtime/
+/benchmarks/results/
+/coverage/
+/.nyc_output/
+/test-results/
+/playwright-report/
+*.cpuprofile
+*.heapprofile
+*.heapsnapshot
+*.log
+!/tests/fixtures/**/*.log
+/tests/fixtures/generated/
+/tests/fixtures/private/
+
+# Environment variables and credentials. Use sanitized example files.
+.env
+.env.*
+!.env.example
+!.env.*.example
+/.npmrc
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Editor and OS files. Project instructions and .agents/skills/ are tracked.
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini

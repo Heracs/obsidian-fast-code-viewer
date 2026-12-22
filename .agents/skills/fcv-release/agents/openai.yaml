@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fast Code Viewer · 发布检查"
+  short_description: "检查发布版本、开源许可、隐私边界和 Obsidian 安装包内容"
+  default_prompt: "请使用 $fcv-release 做一次本地发布前检查，列出阻塞项，不推送或发布。"

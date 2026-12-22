@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fast Code Viewer · 性能验证"
+  short_description: "复现大文件卡顿，测量原文首屏、结构操作、峰值内存和取消延迟"
+  default_prompt: "请使用 $fcv-performance 用合成样本检查大文件首屏和内存，区分实测与未验证指标。"

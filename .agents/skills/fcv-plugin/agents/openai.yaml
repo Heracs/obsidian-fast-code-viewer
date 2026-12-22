@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fast Code Viewer · 插件开发"
+  short_description: "开发桌面只读视图，处理扩展名冲突、切换文件与资源释放"
+  default_prompt: "请使用 $fcv-plugin 实现只读原文视图，验证打开、复制、关闭和扩展名冲突。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fast Code Viewer · 结构化阅读"
+  short_description: "设计与验证 XML 和 JSON 共享索引、折叠、格式化和树导航"
+  default_prompt: "请使用 $fcv-structure 评估 XML 节点定位与折叠方案，列出范围验证和降级测试。"
