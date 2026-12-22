@@ -1,0 +1,9 @@
+{
+  "id": "fast-code-viewer",
+  "name": "Fast Code Viewer",
+  "version": "0.1.0",
+  "minAppVersion": "1.15.1",
+  "description": "View, find and copy source text in large XML, JSON and code files without editing them.",
+  "author": "Heracs",
+  "isDesktopOnly": true
+}

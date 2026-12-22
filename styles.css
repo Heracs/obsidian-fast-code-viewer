@@ -1,0 +1,74 @@
+.fcv-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.fcv-view .fcv-toolbar,
+.fcv-view .fcv-find:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-1);
+  padding: var(--size-4-2);
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  font-size: var(--font-ui-small);
+}
+
+.fcv-view .fcv-toolbar [role="status"] {
+  margin-inline-end: auto;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fcv-view .fcv-find input {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+
+.fcv-view .fcv-toolbar button[aria-pressed="true"],
+.fcv-view .fcv-toolbar button[aria-expanded="true"] {
+  color: var(--text-on-accent);
+  background: var(--interactive-accent);
+}
+
+.fcv-view .cm-editor {
+  flex: 1;
+  min-height: 0;
+  color: var(--text-normal);
+  background: var(--background-primary);
+  font-size: var(--font-text-size);
+}
+
+.fcv-view .cm-scroller {
+  overflow: auto;
+  font-family: var(--font-monospace);
+  line-height: 1.5;
+}
+
+.fcv-view .cm-content {
+  cursor: text;
+  user-select: text;
+  white-space: pre;
+}
+
+.fcv-view .cm-gutters {
+  border-inline-end: 1px solid var(--background-modifier-border);
+  color: var(--text-faint);
+  background: var(--background-primary);
+}
+
+.fcv-view .cm-editor .cm-selectionBackground,
+.fcv-view .cm-editor.cm-focused .cm-selectionBackground {
+  background: var(--text-selection);
+}
+
+.fcv-view .fcv-status {
+  margin: auto;
+  padding: var(--size-4-4);
+  text-align: center;
+  color: var(--text-muted);
+}
