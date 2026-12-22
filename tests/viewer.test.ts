@@ -164,6 +164,8 @@ describe("manual highlighting", () => {
 
   it.each(["xml", "json"] as const)("decorates large %s without activating a whole-document parser", mode => {
     const row = mode === "xml" ? '<r id="a"/>\n' : '{"a":1},\n';
+    // Test the decoration toggle independently of the parser time budget.
+    vi.spyOn(performance, "now").mockReturnValue(0);
     const view = mount(row.repeat(70_000), mode);
     const original = view.state.doc;
     expect(view.state.facet(language)).toBeNull();
@@ -181,7 +183,7 @@ it("colors the latest jump and cancels scheduled work on disable or disposal", (
   const initial = '<r id="a">\n' + '<row a="b"/>\n'.repeat(50_000);
   const source = initial + '<last enabled="true"/>\n</r>';
   const view = mount(source, "xml");
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
   try {
     const dispatch = vi.spyOn(view, "dispatch");
     const jump = (anchor: number) => view.dispatch({ selection: { anchor }, scrollIntoView: true });

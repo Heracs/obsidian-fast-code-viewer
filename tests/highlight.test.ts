@@ -1,8 +1,15 @@
 // @vitest-environment node
 import { Text } from "@codemirror/state";
-import { expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { viewportMarks } from "../src/highlight";
 import { sourcePositions } from "../src/positions";
+
+// Anchor and syntax assertions should not depend on the speed of the host.
+// Leave timers alone and control only the synchronous parser's deadline.
+beforeEach(() => {
+  const clock = vi.spyOn(performance, "now").mockReturnValue(0);
+  return () => { clock.mockRestore(); };
+});
 
 function xml(text: string) {
   const doc = Text.of(text.split(/\r\n?|\n/));
@@ -38,6 +45,15 @@ it("skips opaque content longer than a viewport and unsupported declarations", (
 it("does not color the continuation of a partial attribute as a fresh tag", () => {
   const marks = xml('<r\n attr="a>value">\n<real/>\n</r>');
   expect(marks(2, 4)).toEqual(["real", "r"]);
+});
+
+it("leaves an unfinished fragment plain at 8 ms and retries on the next paint", () => {
+  const marks = xml("<root>\n" + "<item/>\n".repeat(100) + "</root>");
+  const clock = vi.mocked(performance.now);
+  clock.mockReturnValueOnce(0).mockReturnValue(8);
+  expect(marks(1, 102)).toEqual([]);
+  clock.mockReturnValueOnce(0).mockReturnValue(7);
+  expect(marks(1, 102)).toContain("item");
 });
 
 it.each([200, 2000])("centers bounded fragments on a visible %i-character row", width => {
