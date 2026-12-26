@@ -13,11 +13,15 @@ if (manifest.id !== 'fast-code-viewer' || pkg.version !== manifest.version ||
 
 // The host and the viewer must use the same CodeMirror and Lezer core instances.
 const external = [
+  'electron', 'node:fs/promises', 'node:path',
   'obsidian', '@codemirror/autocomplete', '@codemirror/language',
   '@codemirror/state', '@codemirror/view', '@codemirror/commands',
   '@lezer/common', '@lezer/lr', '@lezer/highlight',
 ];
-const languages = ['@codemirror/lang-xml', '@codemirror/lang-json', '@lezer/xml', '@lezer/json'];
+const languages = [
+  '@codemirror/lang-xml', '@codemirror/lang-json', '@lezer/xml', '@lezer/json',
+  '@lezer/python', '@lezer/javascript', '@lezer/yaml', '@codemirror/legacy-modes',
+];
 const notices = await Promise.all(languages.map(async name =>
   '/*! ' + name + '\n' + await readFile('node_modules/' + name + '/LICENSE', 'utf8') + '*/'
 ));

@@ -19,6 +19,6 @@ await writeFile(new URL('manifest.json', output), JSON.stringify({
   version: '0.1.0',
   minAppVersion: '1.15.1',
   author: 'Heracs',
-  description: 'Developer tool for measuring seven synthetic XML files in a disposable vault.',
+  description: 'Measure seven synthetic XML files or one JSON fixture in separate disposable vaults.',
   isDesktopOnly: true,
 }, null, 2) + '\n');

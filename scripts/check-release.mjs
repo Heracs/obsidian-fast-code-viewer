@@ -7,6 +7,7 @@ import { lstat, readFile, readdir } from 'node:fs/promises';
 const sha256 = data => createHash('sha256').update(data).digest('hex');
 const json = async path => JSON.parse(await readFile(path, 'utf8'));
 const hostModules = new Set([
+  'electron', 'node:fs/promises', 'node:path',
   'obsidian', '@codemirror/language', '@codemirror/state', '@codemirror/view',
   '@lezer/lr', '@lezer/highlight',
 ]);
@@ -24,16 +25,26 @@ export async function verifyRelease({ metafile, outputFiles }, languages, manife
 
   // Require re-review when the actual bundle graph changes, including nested packages.
   const sources = [];
+  // The legacy package ships many separate grammars. Require both reviewed
+  // entry points and reject all others, even if they have the same license.
+  const entriesByPath = new Map();
+  for (const pkg of languages) {
+    const paths = pkg === '@codemirror/legacy-modes'
+      ? ['mode/perl.js', 'mode/shell.js'] : ['dist/index.js'];
+    for (const path of paths) entriesByPath.set('node_modules/' + pkg + '/' + path, pkg);
+  }
   const bundled = new Set();
+  const grammarBytes = {};
   for (const path of Object.keys(output.inputs)) {
     if (/^src\/[\w-]+\.ts$/.test(path)) sources.push(path);
     else {
-      const pkg = languages.find(name => path === 'node_modules/' + name + '/dist/index.js');
+      const pkg = entriesByPath.get(path);
       assert(pkg, 'Unexpected bundled dependency or source file');
       bundled.add(pkg);
+      grammarBytes[path] = output.inputs[path].bytesInOutput;
     }
   }
-  assert.deepEqual(bundled, new Set(languages), 'Update the bundled license inventory');
+  assert.deepEqual(new Set(Object.keys(grammarBytes)), new Set(entriesByPath.keys()), 'Missing grammar entry point');
   const js = outputFiles[0].text;
   const licenses = [];
   for (const path of ['', ...[...bundled].sort().map(name => 'node_modules/' + name)]) {
@@ -64,5 +75,5 @@ export async function verifyRelease({ metafile, outputFiles }, languages, manife
     files[name] = { bytes: data.length, sha256: sha256(data) };
   }
   console.log(JSON.stringify({ version: manifest.version, minAppVersion: manifest.minAppVersion,
-    files, sources: sources.sort(), external, licenses }, null, 2));
+    files, sources: sources.sort(), external, grammarBytes, licenses }, null, 2));
 }

@@ -1,56 +1,84 @@
 # Fast Code Viewer
 
+**English** · [简体中文](README.zh-CN.md) · [User guide](docs/usage-v1.2.md)
+
 [![CI](https://github.com/Heracs/obsidian-fast-code-viewer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Heracs/obsidian-fast-code-viewer/actions/workflows/ci.yml)
 
-Read large XML, JSON and source files inside Obsidian. Find a value near the end of a long file, copy the surrounding lines and close the tab without changing the original.
+Read large XML, JSON and source files in Obsidian. Jump to an error line, find a value anywhere in the file and copy the exact text. The viewer works offline and leaves the original untouched.
 
-**0.1.0 is an unreleased development build for Obsidian Desktop 1.15.1 or later.** Try it in a disposable vault.
+**Fast Code Viewer 0.2.0** requires Obsidian Desktop 1.15.1 or later. The interface follows Obsidian's language setting and supports Simplified Chinese and English. Other languages use English. This release was tested on macOS. Windows and Linux verification is pending. Mobile is unsupported.
 
-## Install a development build
+## Install 0.2.0
 
-Choose one way to get the plugin files.
+1. Open the [0.2.0 release page](https://github.com/Heracs/obsidian-fast-code-viewer/releases/tag/0.2.0). Under **Assets**, download all three files — `main.js`, `manifest.json` and `styles.css`. The source code archives are for developers.
+2. In your vault, create `.obsidian/plugins/fast-code-viewer/` and place the three files directly inside it. If you already have the plugin, follow the upgrade steps below.
+3. Reload the vault and enable **Fast Code Viewer** under **Settings → Community plugins**. Check that the version is `0.2.0`.
 
-- **GitHub Actions** — Sign in to GitHub and open a successful [CI run](https://github.com/Heracs/obsidian-fast-code-viewer/actions/workflows/ci.yml) for a push to `main` or a manual branch run. Download the `fast-code-viewer-<SHA>` artifact within seven days and extract it. Pull requests run checks only.
-- **Build locally** — With Node.js 22.18+ and npm, run `npm ci` followed by `npm run check` in the repository root. Use the files in `dist/fast-code-viewer/`.
+## Upgrade from an earlier build
 
-Place the three files from the same build directly in the test vault's plugin folder.
+1. Close the plugin's previews, disable **Fast Code Viewer** and back up its folder outside the vault.
+2. Download all three assets from the [0.2.0 release page](https://github.com/Heracs/obsidian-fast-code-viewer/releases/tag/0.2.0). Replace only `main.js`, `manifest.json` and `styles.css` in the existing plugin folder. Keep `data.json` if present.
+3. Reload the vault, enable the plugin and confirm version `0.2.0`. Check your reading settings and file associations under **Settings → Fast Code Viewer**.
 
-```text
-.obsidian/plugins/fast-code-viewer/
-├── main.js
-├── manifest.json
-└── styles.css
-```
+## Open a file
 
-Reload the test vault and enable **Fast Code Viewer** in **Settings → Community plugins**. To update, close the viewer tabs, disable the plugin and replace all three files together. Reload the vault and enable the plugin again.
+Click an XML or JSON file. To read Python (`example.py`) or Perl (`example.pl`), right-click it and choose **Open in Fast Code Viewer**. If the file is hidden, enable **Show all file types** in **Settings → Files and links**.
 
-## Open, find and copy
+Under **Settings → Fast Code Viewer → File types**, choose **Enable Python and Perl** or select **Default open** for individual extensions. Disable and re-enable the plugin to apply changes. This affects clicks in this vault only.
 
-Open an XML or JSON file from the file explorer. If another plugin handles the extension, right-click the file and choose **Open in Fast Code Viewer**. The same menu opens [supported code, log, text and configuration files](src/policy.ts).
+If another plugin handles `.xml`, the row may show **Conflict or registration failure**. Keep **Preview** on and use the right-click menu. Other extensions can still register.
 
-| Task | Control |
+## Supported file types
+
+All 52 built-in extensions support UTF-8 text preview. **Default open** shows what the plugin tries to register without saved choices. **Highlight** indicates support within the configured limits.
+
+| Extensions | Preview | Default open | Highlight |
+| --- | --- | --- | --- |
+| `.xml` `.json` | Yes | Yes | Yes |
+| `.py` `.pyw` | Yes | Opt in | Yes |
+| `.pl` `.pm` `.perl` | Yes | Opt in | Yes |
+| `.sh` `.bash` | Yes | Opt in | Yes |
+| `.js` `.mjs` `.cjs` `.jsx` `.ts` `.tsx` | Yes | Opt in | Yes |
+| `.yaml` `.yml` | Yes | Opt in | Yes |
+| `.jsonl` `.ndjson` `.csv` `.tsv` | Yes | Opt in | No |
+| `.ps1` `.rb` `.lua` `.html` `.css` `.vue` | Yes | Opt in | No |
+| `.java` `.c` `.h` `.cpp` `.cc` `.cxx` `.hpp` | Yes | Opt in | No |
+| `.cs` `.go` `.rs` `.swift` `.kt` `.kts` `.php` `.sql` | Yes | Opt in | No |
+| `.ini` `.conf` `.cfg` `.toml` `.properties` | Yes | Opt in | No |
+| `.log` `.out` `.trace` `.txt` `.text` | Yes | Opt in | No |
+| Custom text extension after adding it | Yes | Opt in | No |
+
+**Reset file types** removes custom types, enables all built-in previews and available highlighting, and selects XML, JSON, Python and Perl for default opening. Existing choices survive an ordinary upgrade.
+
+## Read, copy and refresh
+
+| Task | How |
 | --- | --- |
-| Search the whole file | Use **Find** or **Cmd/Ctrl+F** in the viewer. Enter a single line of literal, case-sensitive text. |
-| Move between matches | **Enter** goes forward, **Shift+Enter** goes backward and **Escape** closes Find. Search wraps around. |
-| Adjust the view | Toggle **Line numbers** or **Highlight** when available. Scroll horizontally on long lines. |
-| Copy text | Use **Cmd/Ctrl+C** for a selection or **Copy source** for the entire file. Both preserve original line endings when sending text to the clipboard. |
+| Change the text size | Under **Settings → Fast Code Viewer**, choose **Compact**, **Standard** (15 px × 1.4) or **Comfortable**, or set a custom size and line height. |
+| Navigate | Use **Go to line** and enter a source line number, or **Go to end**. Toggle **Line numbers**, **Wrap** or **Highlight** for this view. |
+| Find | Press **Cmd/Ctrl+F** in the preview. Search for single-line, case-sensitive literal text. **Enter** and **Shift+Enter** move forward and back, wrapping at the ends. |
+| Copy | Use **Copy selection** or **Copy source**. Both send original line endings to the system clipboard. |
+| Edit elsewhere | **Open in default app** sends the original file to the system's associated app, which may execute code. Script, web, programming and custom types prompt first. Open only trusted files. |
+| See saved changes | The preview follows file changes reported by Obsidian. Click **Refresh** or run **Refresh current preview** from the command palette if it falls behind. |
 
-## Large files and privacy
+## Limits and privacy
 
-The viewer loads the full file into memory and renders lines around the viewport. Above **20 MiB**, it asks before reading. Close the tab to skip the read.
+The viewer renders the area around the viewport but reads the entire file into memory. By default it asks before reading **over 20 MiB**. Files over **5 MiB** or with a line longer than **16,384 UTF-16 code units** open as plain text. Adjust these limits in plugin settings. Wrapping has a separate, fixed 16,384-unit limit. Large XML and JSON files may have partial highlighting. Minified files keep their original layout.
 
-XML and JSON open as plain text above **5 MiB** or when any line exceeds **16,384 UTF-16 code units**. For larger eligible files, the viewer highlights a limited region after scrolling settles. Some text may stay uncolored. Minified files retain their original layout.
-
-The viewer runs offline, has no editing or save action and keeps searches in the current view. Copy actions send the requested text to the system clipboard.
+The viewer stores preferences and up to 64 local reading positions with path and content fingerprints. It does not save file contents, search terms or clipboard text in its history. External apps and clipboard tools have their own data policies.
 
 ## Development
 
-`npm run check` runs lint, tests, type checking and a production build, then verifies the three files and embedded licenses. Run `npm run dev` to watch the source and rebuild the root `main.js`. Run `npm run build` to refresh the installable directory.
+`npm run check` runs lint, tests, type checking, a production build and checks on the installable files and embedded notices. `npm run dev` watches the source and rebuilds the root `main.js`. `npm run build` refreshes the installable directory.
 
-The [synthetic XML benchmark](docs/benchmark-v1.0.md) includes a separate test tool, seven generated workloads and results from one desktop environment.
+### Install a development build
 
-[Changelog](CHANGELOG.md) · [Draft release notes](docs/release-notes/0.1.0-draft-v1.0.md) · [Roadmap in Chinese](docs/roadmap-v0.5.md)
+With Node.js 22.18+ and npm, run `npm ci` and then `npm run check` at the repository root. Copy all three files from `dist/fast-code-viewer/` into `.obsidian/plugins/fast-code-viewer/` in a test vault. Reload the test vault and enable the plugin.
 
-[Code Viewer](https://community.obsidian.md/plugins/code-viewer) inspired this independent TypeScript project. Fast Code Viewer has no dependency on Code Viewer and leaves its settings alone.
+You can also get a `fast-code-viewer-<SHA>` artifact from a successful [CI run](https://github.com/Heracs/obsidian-fast-code-viewer/actions/workflows/ci.yml) triggered by a push to `main` or a manual branch run. Sign in and download it within seven days. Check the commit before using the extracted files.
 
-[MIT license](LICENSE). The build embeds notices for the project and bundled XML and JSON libraries.
+[User guide](docs/usage-v1.2.md) · [Synthetic XML benchmark](docs/benchmark-v1.0.md) · [Changelog](CHANGELOG.md) · [0.2.0 release notes](docs/release-notes/0.2.0-v1.1.md) · [Roadmap in Chinese](docs/roadmap-v0.5.md) · [Previous README](docs/README-v1.4.md)
+
+[Code Viewer](https://community.obsidian.md/plugins/code-viewer) inspired this independent TypeScript project. Fast Code Viewer runs independently and leaves Code Viewer's settings alone. [MIT license](LICENSE). The build embeds notices for the project and bundled libraries.
+
+README v1.5

@@ -1,3 +1,12 @@
+// In an unwrapped viewer, anchor the first at least partially visible line.
+// Coordinates are meaningful only for this version of the source text.
+export interface ReadingAnchor {
+  readonly sourceOffset: number;
+  /** Line top relative to the scroll viewport in CSS pixels (may be negative). */
+  readonly offsetY: number;
+  readonly scrollLeft: number;
+}
+
 // CodeMirror counts each line break as one UTF-16 unit. Only CRLF adds
 // an extra unit to the source. Keep a sparse checkpoint every 256 pairs.
 const STRIDE = 256;
@@ -36,6 +45,8 @@ export function sourcePositions(source: string, documentLength: number) {
     return count;
   }
 
+  // Positions are UTF-16 boundaries, ranges are [from, to). A raw boundary
+  // inside CRLF maps forward to the boundary after the document line break.
   return {
     toSource: (position: number) => position + countPairs(position, true),
     toDocument: (position: number) => position - countPairs(position, false),

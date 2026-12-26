@@ -7,7 +7,8 @@
 }
 
 .fcv-view .fcv-toolbar,
-.fcv-view .fcv-find:not([hidden]) {
+.fcv-view .fcv-find:not([hidden]),
+.fcv-view .fcv-jump:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -16,15 +17,47 @@
   border-bottom: 1px solid var(--background-modifier-border);
   background: var(--background-secondary);
   font-size: var(--font-ui-small);
+  flex-shrink: 0;
+}
+
+/* Allow a short, narrow split to keep both the controls and source reachable. */
+.fcv-view .fcv-toolbar {
+  max-height: 50%;
+  overflow: auto;
 }
 
 .fcv-view .fcv-toolbar [role="status"] {
   margin-inline-end: auto;
+  overflow-wrap: anywhere;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.fcv-view .fcv-find input {
+.fcv-view .fcv-tool-group {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+}
+
+.fcv-view .fcv-tool-group + .fcv-tool-group {
+  padding-inline-start: var(--size-4-2);
+  border-inline-start: 1px solid var(--background-modifier-border);
+}
+
+.fcv-view .fcv-toolbar button {
+  font-size: inherit;
+  padding-inline: var(--size-4-2);
+}
+
+.fcv-view .fcv-toolbar button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fcv-view .fcv-find input,
+.fcv-view .fcv-jump input {
   flex: 1 1 12em;
   min-width: 0;
 }
@@ -40,19 +73,32 @@
   min-height: 0;
   color: var(--text-normal);
   background: var(--background-primary);
-  font-size: var(--font-text-size);
+  font-size: var(--fcv-font-size, 15px);
 }
 
 .fcv-view .cm-scroller {
   overflow: auto;
-  font-family: var(--font-monospace);
-  line-height: 1.5;
+}
+
+.fcv-view .cm-editor :is(.cm-scroller, .cm-content, .cm-gutters, .cm-lineNumbers) {
+  font-family: var(--font-monospace, Menlo), Menlo, Monaco, "Cascadia Mono", Consolas,
+    "DejaVu Sans Mono", "Liberation Mono", monospace;
+  font-size: var(--fcv-font-size, 15px);
+  line-height: var(--fcv-line-height, 1.4);
 }
 
 .fcv-view .cm-content {
   cursor: text;
   user-select: text;
+}
+
+.fcv-view .cm-content:not(.cm-lineWrapping) {
   white-space: pre;
+}
+
+.fcv-view .cm-content.cm-lineWrapping {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .fcv-view .cm-gutters {
@@ -66,9 +112,194 @@
   background: var(--text-selection);
 }
 
+.fcv-view .fcv-stale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  padding: var(--size-4-2);
+  border-inline-start: 3px solid var(--text-warning);
+  background: var(--background-secondary);
+  color: var(--text-warning);
+  font-size: var(--font-ui-small);
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+}
+
+.fcv-view :is(.fcv-toolbar, .fcv-jump, .fcv-find, .fcv-stale, .fcv-status) button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: var(--input-height);
+}
+
 .fcv-view .fcv-status {
   margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+  max-width: 100%;
+  overflow: auto;
   padding: var(--size-4-4);
   text-align: center;
   color: var(--text-muted);
+}
+
+.fcv-view .fcv-status p {
+  flex: 1 0 100%;
+  overflow-wrap: anywhere;
+}
+
+.setting-item:has([data-fcv-preset], [data-fcv-limit], [data-fcv-reading]) {
+  flex-wrap: wrap;
+  row-gap: var(--size-4-2);
+}
+
+.setting-item-control:has([data-fcv-preset], [data-fcv-limit], [data-fcv-reading]) {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.setting-item-control :is([data-fcv-preset], [data-fcv-limit], [data-fcv-reading]) {
+  max-width: 100%;
+}
+
+.setting-item.fcv-type-setting {
+  display: block;
+  min-width: 0;
+}
+
+.fcv-type-setting > .setting-item-control:empty,
+.fcv-types [hidden],
+.fcv-types > div:empty {
+  display: none;
+}
+
+.fcv-types {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--size-4-2);
+  margin-block-start: var(--size-4-3);
+  font-size: var(--font-ui-small);
+  overflow-wrap: anywhere;
+}
+
+.fcv-types .fcv-type-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.fcv-types .fcv-type-tools > span {
+  flex: 1 1 7em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fcv-types .fcv-type-tools > input {
+  min-width: 0;
+  flex: 1 1 13em;
+}
+
+.fcv-types :is(input, button, select) {
+  max-width: 100%;
+  font-size: inherit;
+}
+
+.fcv-types button {
+  white-space: normal;
+  height: auto;
+  min-height: var(--input-height);
+}
+
+.fcv-types [data-fcv-category] {
+  flex: 1 1 10em;
+}
+
+.fcv-types [data-fcv-reset-types] {
+  margin-inline-start: auto;
+}
+
+.fcv-types .fcv-type-confirm,
+.fcv-types [data-fcv-result]:not(:empty) {
+  padding: var(--size-4-2) var(--size-4-3);
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+.fcv-type-confirm .fcv-type-tools {
+  margin-block-start: var(--size-4-2);
+}
+
+.fcv-types .fcv-type-list {
+  max-height: 50vh;
+  overflow: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.fcv-types .fcv-type-row:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, min(19%, 6em));
+  align-items: center;
+  padding: var(--size-4-2) var(--size-4-3);
+  border-block-end: 1px solid var(--background-modifier-border);
+}
+
+.fcv-types .fcv-type-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--background-secondary);
+  font-weight: var(--font-semibold);
+}
+
+.fcv-types .fcv-type-header > * {
+  font-size: var(--font-ui-smaller);
+}
+
+.fcv-types .fcv-type-header span {
+  text-align: center;
+}
+
+.fcv-types .fcv-type-row label {
+  display: grid;
+  place-items: center;
+  min-height: var(--input-height);
+  cursor: pointer;
+}
+
+.fcv-types .fcv-type-row input[type="checkbox"] {
+  margin: 0;
+  scroll-margin-block-start: 5em;
+}
+
+.fcv-types .fcv-type-row:focus-within,
+.fcv-types [data-fcv-type]:hover {
+  background: var(--background-modifier-hover);
+}
+
+.fcv-types .fcv-type-muted {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.fcv-types [data-fcv-status="pending"] .fcv-type-muted {
+  color: var(--text-accent);
+}
+
+.fcv-types [data-fcv-status="failed"] .fcv-type-muted {
+  color: var(--text-error);
+}
+
+.fcv-types [data-fcv-remove] {
+  margin-inline-start: var(--size-4-2);
+  font-size: var(--font-ui-smaller);
 }
